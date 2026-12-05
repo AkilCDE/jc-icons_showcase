@@ -1,0 +1,10 @@
+{
+  "name": "jc-icons-showcase",
+  "version": "1.0.0",
+  "description": "JC Icons Sales & Services Website with Local SQLite Database and Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+

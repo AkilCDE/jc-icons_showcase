@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JC Icons — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       ADMIN LOGIN SCREEN (Matches Admin Login card design)
+       ===================================================================== -->
+  <section class="login-screen" id="loginScreen" aria-label="Admin Login">
+    <div class="login-backdrop" aria-hidden="true"></div>
+    <div class="login-wrapper">
+      <a href="index.html" class="login-brand">
+        <svg class="topbar-logo" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M32 3L58 14V35C58 51.5 46.8 63.6 32 69C17.2 63.6 6 51.5 6 35V14L32 3Z" fill="#0d170f" stroke="#5ed154" stroke-width="4" stroke-linejoin="round" />
+          <path d="M35 16L19 39H31L28 56L45 33H33L35 16Z" fill="#5ed154" />
+        </svg>
+        <div>
+          <span class="topbar-brand-name">JC Icons</span>
+          <span class="topbar-brand-sub">ADMIN PANEL</span>
+        </div>
+      </a>
+
+      <div class="login-card">
+        <div class="login-card-header">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 10h-1V7a5 5 0 0 0-10 0v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-8-3a2 2 0 1 1 4 0v3h-4V7z" />
+          </svg>
+          <h1>Admin Login</h1>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input
+              type="text"
+              id="loginUsername"
+              name="username"
+              placeholder="Enter username admin_jc"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="••••••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <p class="login-error" id="loginError" role="alert" hidden></p>
+
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <p class="login-secure-note">Secure admin access only</p>
+
+        <div class="login-demo-box">
+          <span>Demo Account: <strong>admin_jc</strong> / <strong>jcicons2026</strong></span>
+          <button type="button" class="btn-autofill" id="autofillBtn">Fill</button>
+        </div>
+      </div>
+
+      <a href="index.html" class="login-back-link">&larr; Back to JC Icons Website</a>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ADMIN DASHBOARD SHELL (Hidden until authenticated)
+       ===================================================================== -->
+  <div class="admin-app" id="adminApp" hidden>
+    <!-- Top Dark Header Bar -->
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-sidebar-btn" id="mobileSidebarBtn" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <a href="#dashboard" class="topbar-brand" data-nav="dashboard">
+          <svg class="topbar-logo" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 3L58 14V35C58 51.5 46.8 63.6 32 69C17.2 63.6 6 51.5 6 35V14L32 3Z" fill="#0d170f" stroke="#5ed154" stroke-width="4" stroke-linejoin="round" />
+            <path d="M35 16L19 39H31L28 56L45 33H33L35 16Z" fill="#5ed154" />
+          </svg>
+          <div>
+            <span class="topbar-brand-name">JC Icons</span>
+            <span class="topbar-brand-sub">ADMIN PANEL</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <a href="index.html" class="topbar-store-link" title="Open live JC Icons website">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+          <span>View Website</span>
+        </a>
+
+        <button type="button" class="topbar-icon-btn" id="notifBtn" aria-label="Notifications" title="Sync Status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+
+        <button type="button" class="topbar-icon-btn" id="resetDataBtn" aria-label="Reset default catalog" title="Reset to Default Catalog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
+        <div class="admin-profile-wrap">
+          <button type="button" class="admin-profile-btn" id="profileMenuBtn" aria-expanded="false">
+            <span class="admin-avatar">A</span>
+            <span class="admin-label">Admin</span>
+            <svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <div class="profile-dropdown" id="profileDropdown" hidden>
+            <div class="profile-dropdown-head">
+              <strong>admin_jc</strong>
+              <span>JC Icons Administrator</span>
+            </div>
+            <a href="index.html" class="dropdown-item">View Live Website</a>
+            <button type="button" class="dropdown-item" id="dropdownResetBtn">Reset Default Catalog</button>
+            <button type="button" class="dropdown-item dropdown-item--danger" id="dropdownLogoutBtn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Body Layout: Floating Dark Sidebar + Light Content Area -->
+    <div class="admin-layout">
+      <!-- Floating Black Left Sidebar -->
+      <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin sidebar navigation">
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-link active" data-tab="dashboard">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="products">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+            <span>Products</span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="services">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+            <span>Services</span>
+          </button>
+
+          <div class="sidebar-divider"></div>
+
+          <a href="index.html" class="sidebar-link sidebar-link--store">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l2-5h14l2 5" />
+              <path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" />
+              <path d="M9 21V13h6v8" />
+            </svg>
+            <span>Storefront</span>
+          </a>
+
+          <button type="button" class="sidebar-link sidebar-link--logout" id="sidebarLogoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="admin-main">
+        <!-- Dashboard Header -->
+        <div class="page-head">
+          <div>
+            <h1 id="pageTitle">Admin Dashboard</h1>
+            <p id="pageSubtitle">Welcome back, manage your products and services efficiently</p>
+          </div>
+          <span class="sync-pill">
+            <span class="sync-dot"></span>
+            Auto-syncing live with Website
+          </span>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <section class="stats-grid" id="statsSection" aria-label="Catalog Overview">
+          <div class="stat-card stat-card--highlight">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.18L18.4 7.7 12 11.2 5.6 7.7 12 4.18zM5 9.65l6 3.3v6.87l-6-3.33V9.65zm8 10.17v-6.87l6-3.3v6.84l-6 3.33z" />
+              </svg>
+            </div>
+            <div class="stat-meta">
+              <span class="stat-label">TOTAL PRODUCTS</span>
+              <strong class="stat-value" id="totalProductsCount">0</strong>
+              <span class="stat-trend">
+                <span id="productsTrendText">Active on storefront</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                  <polyline points="17 6 23 6 23 12" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z" />
+              </svg>
+            </div>
+            <div class="stat-meta">
+              <span class="stat-label">TOTAL SERVICES</span>
+              <strong class="stat-value" id="totalServicesCount">0</strong>
+              <span class="stat-trend">
+                <span id="servicesTrendText">Active IT services</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                  <polyline points="17 6 23 6 23 12" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MANAGE PRODUCTS SECTION
+             =============================================================== -->
+        <section class="manage-section" id="productsSection" aria-labelledby="manageProductsHeading">
+          <div class="section-bar">
+            <h2 id="manageProductsHeading">Manage Products</h2>
+            <button type="button" class="btn-green" id="toggleProductFormBtn">
+              <span>+</span> Add New Product
+            </button>
+          </div>
+
+          <!-- Inline Add / Edit Product Card (Green Bordered) -->
+          <div class="editor-card" id="productFormCard">
+            <div class="editor-card-head">
+              <h3 id="productFormTitle">Add New Product</h3>
+              <button type="button" class="btn-cancel-edit" id="cancelProductEditBtn" hidden>Cancel Edit</button>
+            </div>
+
+            <form id="productForm">
+              <input type="hidden" id="productEditId" value="" />
+
+              <div class="editor-row-3">
+                <div class="field">
+                  <label for="productNameInput">Product Name</label>
+                  <input type="text" id="productNameInput" placeholder="e.g. Wireless Headphones" required />
+                </div>
+
+                <div class="field">
+                  <label for="productPriceInput">Price (&#8369;)</label>
+                  <input type="number" id="productPriceInput" placeholder="e.g. 1999" min="0" step="0.01" required />
+                </div>
+
+                <div class="field">
+                  <label for="productImageInput">Image Upload</label>
+                  <label class="upload-dropzone" for="productImageInput" id="imageDropzone">
+                    <input type="file" id="productImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+                    <img id="imagePreviewThumb" class="upload-thumb" alt="Selected preview" hidden />
+                    <svg class="upload-icon" id="uploadIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                      <polyline points="12 12 12 17" />
+                      <polyline points="9.5 14.5 12 12 14.5 14.5" />
+                    </svg>
+                    <div class="upload-text">
+                      <strong id="uploadLabelText">Click to upload image</strong>
+                      <span>PNG, JPG up to 5MB</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="editor-row-4">
+                <div class="field">
+                  <label for="productCategoryInput">Category</label>
+                  <input type="text" id="productCategoryInput" placeholder="e.g. Accessories, Desktop PC" required />
+                </div>
+
+                <div class="field">
+                  <label for="productSpecInput">Short Specs (shown on card)</label>
+                  <input type="text" id="productSpecInput" placeholder="e.g. Wireless • Noise Canceling" />
+                </div>
+
+                <div class="field">
+                  <label for="productStockInput">Stock Qty</label>
+                  <input type="number" id="productStockInput" placeholder="e.g. 24" min="0" value="15" required />
+                </div>
+
+                <div class="field field--submit">
+                  <button type="submit" class="btn-green btn-save" id="productSubmitBtn">Add Product</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Products Table Wrapper (Green-Bordered Container) -->
+          <div class="table-card table-card--green">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MANAGE SERVICES SECTION
+             =============================================================== -->
+        <section class="manage-section" id="servicesSection" aria-labelledby="manageServicesHeading">
+          <div class="section-bar">
+            <h2 id="manageServicesHeading">Manage Services</h2>
+            <button type="button" class="btn-green" id="toggleServiceFormBtn">
+              <span>+</span> Add New Service
+            </button>
+          </div>
+
+          <!-- Inline Add / Edit Service Card -->
+          <div class="editor-card" id="serviceFormCard" hidden>
+            <div class="editor-card-head">
+              <h3 id="serviceFormTitle">Add New Service</h3>
+              <button type="button" class="btn-cancel-edit" id="cancelServiceEditBtn">Close</button>
+            </div>
+
+            <form id="serviceForm">
+              <input type="hidden" id="serviceEditId" value="" />
+
+              <div class="editor-row-service">
+                <div class="field">
+                  <label for="serviceNameInput">Service Name</label>
+                  <input type="text" id="serviceNameInput" placeholder="e.g. Device Repair" required />
+                </div>
+
+                <div class="field">
+                  <label for="servicePriceInput">Starting Price (&#8369;)</label>
+                  <input type="number" id="servicePriceInput" placeholder="e.g. 500" min="0" step="0.01" required />
+                </div>
+
+                <div class="field">
+                  <label for="serviceIconSelect">Icon</label>
+                  <select id="serviceIconSelect">
+                    <option value="wrench">Repair / Wrench</option>
+                    <option value="gauge">Tune Up / Speed</option>
+                    <option value="shield">Virus / Shield</option>
+                    <option value="bug">Malware / Bug</option>
+                    <option value="database">Data Recovery</option>
+                    <option value="cpu">Hardware / CPU</option>
+                    <option value="download">Software Update</option>
+                    <option value="cloud">Cloud Backup</option>
+                    <option value="wifi">Home Wi-Fi</option>
+                    <option value="server">Office Network</option>
+                    <option value="printer">Printing</option>
+                    <option value="sparkles">General IT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="editor-row-service-desc">
+                <div class="field">
+                  <label for="serviceDescInput">Description</label>
+                  <input type="text" id="serviceDescInput" placeholder="e.g. Hardware repair and diagnostics service" required />
+                </div>
+
+                <div class="field field--submit">
+                  <button type="submit" class="btn-green btn-save" id="serviceSubmitBtn">Add Service</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Services Table -->
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Service Name</th>
+                    <th>Price</th>
+                    <th>Description</th>
+                    <th class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
+

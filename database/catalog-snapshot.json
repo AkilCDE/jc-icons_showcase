@@ -1,0 +1,352 @@
+{
+  "updatedAt": "2026-12-04T06:46:07.409Z",
+  "databaseFile": "database/jcicons.db",
+  "products": [
+    {
+      "id": "system-unit",
+      "name": "System Unit",
+      "category": "Desktop PC",
+      "price": 24999,
+      "spec": "Desktop • Intel i5 Ready",
+      "stock": 14,
+      "image": "assets/product-system-unit.jpg",
+      "description": "Reliable desktop system unit built for office productivity, school workloads, and everyday multitasking with cool, quiet airflow.",
+      "specs": [
+        "Intel Core i5 Ready Platform",
+        "16GB DDR4 Memory & 512GB NVMe SSD",
+        "Tempered Glass Mid-Tower Case with Green LED Fans",
+        "Pre-tested with 1-Year JC Icons Hardware Support"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "printer",
+      "name": "Printer",
+      "category": "Office Equipment",
+      "price": 8500,
+      "spec": "Print • Scan • Copy",
+      "stock": 18,
+      "image": "assets/product-printer.jpg",
+      "description": "Compact multifunction all-in-one printer engineered for crisp documents, fast scanning, and low-cost high-yield everyday copying.",
+      "specs": [
+        "3-in-1 Functionality: Print, Scan & Copy",
+        "High-resolution monochrome & color document output",
+        "Refillable high-capacity ink tank compatible",
+        "USB & Wi-Fi ready for seamless home or office setup"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "category": "Computers",
+      "price": 39999,
+      "spec": "15.6\" • SSD • 16GB RAM",
+      "stock": 8,
+      "image": "assets/product-laptop.jpg",
+      "description": "Sleek 15.6-inch business and student laptop with fast solid-state storage and ample memory for smooth work anywhere.",
+      "specs": [
+        "15.6\" Full HD Anti-Glare Display",
+        "16GB RAM + 512GB High-Speed NVMe SSD",
+        "All-day battery life with fast charging support",
+        "Ready for productivity, meetings, and online classes"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "mouse",
+      "name": "Mouse",
+      "category": "Accessories",
+      "price": 950,
+      "spec": "Wireless • Ergonomic",
+      "stock": 32,
+      "image": "assets/product-mouse.jpg",
+      "description": "Ergonomic wireless optical mouse featuring smooth precision tracking, comfortable palm grip, and subtle JC Icons green accent lighting.",
+      "specs": [
+        "2.4GHz Low-Latency Wireless Connection",
+        "Adjustable DPI optical precision sensor",
+        "Contoured ergonomic grip for all-day comfort",
+        "Plug-and-play USB receiver compatible with Windows & macOS"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "category": "Supplies",
+      "price": 550,
+      "spec": "Ink Refills • CMYK Set",
+      "stock": 45,
+      "image": "assets/product-ink.jpg",
+      "description": "Genuine-grade CMYK printer refill ink bottles formulated for vibrant colors, sharp black text, and clog-free printhead protection.",
+      "specs": [
+        "Complete CMYK Set: Black, Cyan, Magenta & Yellow",
+        "High page yield for home and business printing",
+        "Spill-free nozzle design for clean refills",
+        "Fade-resistant, quick-drying dye & pigment formula"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "cctv",
+      "name": "CCTV",
+      "category": "Security",
+      "price": 4500,
+      "spec": "HD 1080p • Night Vision",
+      "stock": 10,
+      "image": "assets/product-cctv.jpg",
+      "description": "High-definition indoor/outdoor CCTV security camera designed for 24/7 monitoring with crisp infrared night vision and remote viewing.",
+      "specs": [
+        "Full HD 1080p Crystal-Clear Video Capture",
+        "Smart Infrared (IR) Night Vision Monitoring",
+        "Weather-resistant housing with mounting bracket",
+        "Compatible with DVR/NVR & mobile viewing apps"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "ethernet-cable",
+      "name": "Ethernet Cable",
+      "category": "Networking",
+      "price": 300,
+      "spec": "Cat6 • 10m • High Speed",
+      "stock": 50,
+      "image": "assets/product-ethernet.jpg",
+      "description": "Durable 10-meter Cat6 high-speed Ethernet patch cable delivering stable Gigabit connectivity for desktops, routers, switches, and CCTVs.",
+      "specs": [
+        "Category 6 (Cat6) Gigabit Speed up to 1000 Mbps",
+        "10-meter length with snagless RJ45 connectors",
+        "Low-interference twisted pair copper wiring",
+        "Ideal for home & office LAN setups"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    }
+  ],
+  "services": [
+    {
+      "id": "computer-repair",
+      "name": "Computer Repair",
+      "price": 800,
+      "icon": "wrench",
+      "description": "Hardware diagnostics, repair & component replacement",
+      "includes": [
+        "Full hardware & power diagnostics",
+        "Motherboard, PSU, screen, and keyboard replacement",
+        "Thermal paste re-application & overheating fixes",
+        "Post-repair stress testing and quality assurance"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "pc-tune-up",
+      "name": "PC Tune Up",
+      "price": 500,
+      "icon": "gauge",
+      "description": "Performance optimization & full system cleanup",
+      "includes": [
+        "Startup program & background process optimization",
+        "Junk file, temporary cache, and registry cleanup",
+        "Internal dust cleaning & fan airflow check",
+        "Driver updates and system health verification"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "virus-removal",
+      "name": "Virus Removal",
+      "price": 600,
+      "icon": "shield",
+      "description": "Complete virus detection, eradication & protection",
+      "includes": [
+        "Deep multi-engine virus scanning and quarantine",
+        "Removal of persistent startup & browser infections",
+        "System file integrity repair",
+        "Antivirus installation and real-time shield configuration"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "malware-removal",
+      "name": "Malware Removal",
+      "price": 650,
+      "icon": "bug",
+      "description": "Thorough spyware, ransomware & malware cleanup",
+      "includes": [
+        "Deep rootkit, spyware, and adware cleanup",
+        "Browser reset and malicious extension removal",
+        "Security hardening & firewall configuration",
+        "Safe-browsing and password hygiene tips"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "data-recovery",
+      "name": "Data Recovery",
+      "price": 1500,
+      "icon": "database",
+      "description": "Recover lost files, photos & important documents",
+      "includes": [
+        "HDD, SSD, USB flash drive, and SD card recovery",
+        "Partition repair and corrupted file extraction",
+        "Confidential and privacy-first data handling",
+        "Safe transfer to a healthy storage drive"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "hardware-upgrade",
+      "name": "Hardware Upgrade",
+      "price": 700,
+      "icon": "cpu",
+      "description": "RAM, SSD, GPU & internal component upgrades",
+      "includes": [
+        "HDD-to-SSD migration with OS cloning",
+        "RAM memory expansion for smoother multitasking",
+        "Graphics card (GPU) and power supply (PSU) upgrades",
+        "Compatibility check and full installation testing"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "software-upgrade",
+      "name": "Software Upgrade",
+      "price": 600,
+      "icon": "download",
+      "description": "OS installation, drivers & productivity updates",
+      "includes": [
+        "Windows OS clean installation & upgrade",
+        "Official hardware driver & BIOS updates",
+        "Office suite and essential utility setup",
+        "Pre-upgrade data backup assistance"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "online-backup",
+      "name": "Online Backup Storage",
+      "price": 750,
+      "icon": "cloud",
+      "description": "Secure cloud backup solutions & automated sync",
+      "includes": [
+        "Cloud storage setup & folder sync automation",
+        "Scheduled daily/weekly backup policies",
+        "Encrypted storage configuration for sensitive files",
+        "Restore testing so your files are always recoverable"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "home-networking",
+      "name": "Home Networking",
+      "price": 1200,
+      "icon": "wifi",
+      "description": "Wi-Fi setup, mesh router configuration & security",
+      "includes": [
+        "Router, mesh Wi-Fi, and repeater installation",
+        "Signal optimization & channel interference tuning",
+        "WPA3 Wi-Fi security and guest network setup",
+        "Wired Ethernet drops for desktops & consoles"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "office-networking",
+      "name": "Office Networking",
+      "price": 2500,
+      "icon": "server",
+      "description": "Business LAN setup, cabling & ongoing maintenance",
+      "includes": [
+        "Structured Cat6 cabling, patch panels & switches",
+        "Shared network printers and local file server setup",
+        "Business router, VLAN & firewall configuration",
+        "Preventive maintenance and troubleshooting"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    },
+    {
+      "id": "printing-services",
+      "name": "Printing Services",
+      "price": 50,
+      "icon": "printer",
+      "description": "Printing, photocopy, scanning & document services",
+      "includes": [
+        "Black & white and vibrant full-color printing",
+        "High-speed photocopying and document scanning",
+        "ID photos, resumes, reports & handouts",
+        "Clean print finishing and digital file preparation"
+      ],
+      "createdAt": "2026-12-04 06:41:23",
+      "updatedAt": "2026-12-04 06:41:23"
+    }
+  ],
+  "settings": {
+    "brand_name": "JC Icons",
+    "mobile": "+63 912 345 6789",
+    "email": "support@jcicons.com",
+    "location": "Available for Metro Manila & Online",
+    "facebook_name": "JC Icons 2026 | Facebook Page",
+    "facebook_handle": "@jcicons2026",
+    "facebook_url": "https://facebook.com/jcicons2026"
+  },
+  "recentActivity": [
+    {
+      "id": 6,
+      "action": "DELETE",
+      "entityType": "service",
+      "entityName": "Test CCTV Install",
+      "createdAt": "2026-12-04 06:41:24"
+    },
+    {
+      "id": 5,
+      "action": "CREATE",
+      "entityType": "service",
+      "entityName": "Test CCTV Install",
+      "createdAt": "2026-12-04 06:41:24"
+    },
+    {
+      "id": 4,
+      "action": "DELETE",
+      "entityType": "product",
+      "entityName": "Test Webcam",
+      "createdAt": "2026-12-04 06:41:24"
+    },
+    {
+      "id": 3,
+      "action": "UPDATE",
+      "entityType": "product",
+      "entityName": "Test Webcam",
+      "createdAt": "2026-12-04 06:41:24"
+    },
+    {
+      "id": 2,
+      "action": "CREATE",
+      "entityType": "product",
+      "entityName": "Test Webcam",
+      "createdAt": "2026-12-04 06:41:24"
+    },
+    {
+      "id": 1,
+      "action": "LOGIN",
+      "entityType": "admin",
+      "entityName": "admin_jc",
+      "createdAt": "2026-12-04 06:41:24"
+    }
+  ]
+}
