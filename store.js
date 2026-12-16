@@ -1,15 +1,26 @@
 /* ==========================================================================
-   JC Icons — Unified Local Database & Fallback Store
-   Connects to local SQLite API (database/jcicons.db via server.js)
-   Falls back automatically to localStorage if opened directly via file://
+   JC Icons — 100% Cloudinary Store Client (No Local Database)
+   Talks to server.js Cloudinary DB API, or directly to Cloudinary when opened via file://
    ========================================================================== */
 
 (function (global) {
   const STORAGE_KEYS = {
-    PRODUCTS: 'jc_icons_products_v1',
-    SERVICES: 'jc_icons_services_v1',
+    PRODUCTS: 'jc_icons_products_v2_cloud',
+    SERVICES: 'jc_icons_services_v2_cloud',
     ADMIN_SESSION: 'jc_icons_admin_logged_in',
     ADMIN_TOKEN: 'jc_icons_admin_token'
+  };
+
+  const CLOUDINARY = {
+    cloudName: 'bcjwnfam',
+    uploadPreset: 'jciconsProduct_image',
+    imageUploadUrl: 'https://api.cloudinary.com/v1_1/bcjwnfam/image/upload',
+    rawUploadUrl: 'https://api.cloudinary.com/v1_1/bcjwnfam/raw/upload',
+    dbPrefix: 'jcicons_db_v',
+    logoUrl:
+      'https://res.cloudinary.com/bcjwnfam/image/upload/c_crop,w_0.87,h_0.87,g_center/w_256,h_256,c_fill/r_max/f_png,q_auto/v1797402975/pi36xdgmn3jixyezkw2j.png',
+    heroBgUrl:
+      'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402691/vuzjmfc7zhefk8vlajat.jpg'
   };
 
   const ADMIN_CREDENTIALS = {
@@ -60,7 +71,7 @@
       price: 24999,
       spec: 'Desktop • Intel i5 Ready',
       stock: 14,
-      image: 'assets/product-system-unit.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402565/u8cz1n20rlh5tki1bvsh.jpg',
       description:
         'Reliable desktop system unit built for office productivity, school workloads, and everyday multitasking with cool, quiet airflow.',
       specs: [
@@ -77,7 +88,7 @@
       price: 8500,
       spec: 'Print • Scan • Copy',
       stock: 18,
-      image: 'assets/product-printer.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402692/ti1xaphxp1csdfuupq4r.jpg',
       description:
         'Compact multifunction all-in-one printer engineered for crisp documents, fast scanning, and low-cost high-yield everyday copying.',
       specs: [
@@ -94,7 +105,7 @@
       price: 39999,
       spec: '15.6" • SSD • 16GB RAM',
       stock: 8,
-      image: 'assets/product-laptop.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402692/mqh3qj0ypbydsepvx2ar.jpg',
       description:
         'Sleek 15.6-inch business and student laptop with fast solid-state storage and ample memory for smooth work anywhere.',
       specs: [
@@ -111,7 +122,7 @@
       price: 950,
       spec: 'Wireless • Ergonomic',
       stock: 32,
-      image: 'assets/product-mouse.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402693/yagl44pnr8fkrtyxzycf.jpg',
       description:
         'Ergonomic wireless optical mouse featuring smooth precision tracking, comfortable palm grip, and subtle JC Icons green accent lighting.',
       specs: [
@@ -128,7 +139,7 @@
       price: 550,
       spec: 'Ink Refills • CMYK Set',
       stock: 45,
-      image: 'assets/product-ink.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402694/lzwqpiipre8mw8pyubo7.jpg',
       description:
         'Genuine-grade CMYK printer refill ink bottles formulated for vibrant colors, sharp black text, and clog-free printhead protection.',
       specs: [
@@ -145,7 +156,7 @@
       price: 4500,
       spec: 'HD 1080p • Night Vision',
       stock: 10,
-      image: 'assets/product-cctv.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402694/ayai41xbj4jys9cgmrel.jpg',
       description:
         'High-definition indoor/outdoor CCTV security camera designed for 24/7 monitoring with crisp infrared night vision and remote viewing.',
       specs: [
@@ -162,7 +173,7 @@
       price: 300,
       spec: 'Cat6 • 10m • High Speed',
       stock: 50,
-      image: 'assets/product-ethernet.jpg',
+      image: 'https://res.cloudinary.com/bcjwnfam/image/upload/v1797402695/felg2bybquszidxbrr70.jpg',
       description:
         'Durable 10-meter Cat6 high-speed Ethernet patch cable delivering stable Gigabit connectivity for desktops, routers, switches, and CCTVs.',
       specs: [
@@ -321,7 +332,8 @@
   ];
 
   let dbConnected = false;
-  let dbFileLabel = 'database/jcicons.db';
+  let dbVersion = 1;
+  let dbFileLabel = 'Cloudinary (bcjwnfam)';
 
   function clone(data) {
     return JSON.parse(JSON.stringify(data));
@@ -392,19 +404,60 @@
     return data;
   }
 
+  async function fetchCloudinaryDirectState() {
+    const fetchVer = async (v) => {
+      const res = await fetch(
+        `https://res.cloudinary.com/${CLOUDINARY.cloudName}/raw/upload/v${Date.now()}/${CLOUDINARY.dbPrefix}${v}.json`
+      );
+      if (res.status === 404) return null;
+      if (!res.ok) return null;
+      return res.json();
+    };
+    const v1 = await fetchVer(1);
+    if (!v1) return null;
+    let low = 1;
+    let lowData = v1;
+    let high = 2;
+    while (true) {
+      const probe = await fetchVer(high);
+      if (!probe) break;
+      low = high;
+      lowData = probe;
+      high *= 2;
+    }
+    while (low + 1 < high) {
+      const mid = Math.floor((low + high) / 2);
+      const probe = await fetchVer(mid);
+      if (probe) {
+        low = mid;
+        lowData = probe;
+      } else {
+        high = mid;
+      }
+    }
+    dbVersion = low;
+    return lowData;
+  }
+
   async function init() {
     if (!global.location || !global.location.protocol.startsWith('http')) {
       dbConnected = false;
-      return { connected: false, mode: 'localStorage' };
+      const direct = await fetchCloudinaryDirectState().catch(() => null);
+      if (direct) {
+        if (Array.isArray(direct.products)) saveProducts(direct.products);
+        if (Array.isArray(direct.services)) saveServices(direct.services);
+      }
+      return { connected: false, mode: 'cloudinary-direct', version: dbVersion };
     }
     try {
       const health = await apiRequest('/api/health', { method: 'GET' });
       dbConnected = Boolean(health && health.ok);
-      if (health.databaseFile) dbFileLabel = health.databaseFile;
-      return { connected: dbConnected, mode: 'sqlite', databaseFile: dbFileLabel };
+      if (health.version) dbVersion = health.version;
+      dbFileLabel = `Cloudinary (${health.cloudName || CLOUDINARY.cloudName} · v${dbVersion})`;
+      return { connected: dbConnected, mode: 'cloudinary', version: dbVersion };
     } catch {
       dbConnected = false;
-      return { connected: false, mode: 'localStorage' };
+      return { connected: false, mode: 'cloudinary-direct', version: dbVersion };
     }
   }
 
@@ -414,6 +467,54 @@
 
   function getDatabaseFileLabel() {
     return dbFileLabel;
+  }
+
+  function getDatabaseVersion() {
+    return dbVersion;
+  }
+
+  async function uploadImageToCloudinary(fileOrBlob, filename = 'product.jpg') {
+    const form = new FormData();
+    form.append('file', fileOrBlob, filename);
+    form.append('upload_preset', CLOUDINARY.uploadPreset);
+
+    const res = await fetch(CLOUDINARY.imageUploadUrl, {
+      method: 'POST',
+      body: form
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.secure_url) {
+      throw new Error(data.error?.message || `Cloudinary upload failed (${res.status})`);
+    }
+    return data.secure_url;
+  }
+
+  async function syncCatalogToCloudinary() {
+    if (dbConnected) {
+      return apiRequest('/api/cloudinary/sync', { method: 'POST' });
+    }
+    const products = getProducts();
+    const payload = {
+      source: 'jc_icons_v2.db (browser sync)',
+      cloudName: CLOUDINARY.cloudName,
+      uploadPreset: CLOUDINARY.uploadPreset,
+      syncedAt: new Date().toISOString(),
+      totalProducts: products.length,
+      products
+    };
+    const form = new FormData();
+    form.append(
+      'file',
+      new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+      'jc_icons_v2_products.json'
+    );
+    form.append('upload_preset', CLOUDINARY.uploadPreset);
+    const res = await fetch(CLOUDINARY.rawUploadUrl, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.secure_url) {
+      throw new Error(data.error?.message || 'Cloudinary catalog sync failed');
+    }
+    return { secure_url: data.secure_url, totalProducts: products.length };
   }
 
   async function fetchProducts() {
@@ -622,9 +723,10 @@
     return { products: getProducts(), services: getServices() };
   }
 
-  function formatPrice(value) {
+  function formatPrice(value, options = {}) {
     const num = Number(String(value).replace(/[^0-9.]/g, ''));
     if (!Number.isFinite(num)) return String(value);
+    if (num <= 0 && !options.allowZero) return 'Inquire for Price';
     const hasDecimals = Math.round(num * 100) % 100 !== 0;
     return (
       '₱' +
@@ -654,6 +756,7 @@
 
   global.JCIconsStore = {
     STORAGE_KEYS,
+    CLOUDINARY,
     ADMIN_CREDENTIALS,
     SERVICE_ICONS,
     DEFAULT_PRODUCT_PLACEHOLDER,
@@ -662,6 +765,9 @@
     init,
     isDatabaseConnected,
     getDatabaseFileLabel,
+    getDatabaseVersion,
+    uploadImageToCloudinary,
+    syncCatalogToCloudinary,
     getProducts,
     saveProducts,
     getServices,

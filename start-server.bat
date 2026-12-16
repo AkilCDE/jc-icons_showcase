@@ -1,7 +1,6 @@
 @echo off
-title JC Icons - Local SQLite Server
+title JC Icons - Cloudinary Web Server
 cd /d "%~dp0"
-echo Starting JC Icons Website & Local SQLite Database Server...
+echo Starting JC Icons Website (100%% Cloudinary Backed)...
 node server.js
 pause
-

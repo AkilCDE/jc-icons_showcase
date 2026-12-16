@@ -1,6 +1,6 @@
 /* ==========================================================================
-   JC Icons — Admin Panel Controller
-   Persists Products, Services & Uploads into local SQLite DB (database/jcicons.db)
+   JC Icons — Admin Panel Controller (100% Cloudinary Database)
+   Persists all Products, Services & Images directly to Cloudinary (bcjwnfam)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -42,6 +42,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Product Form & Table Elements
   const toggleProductFormBtn = document.getElementById('toggleProductFormBtn');
+  const syncCloudinaryBtn = document.getElementById('syncCloudinaryBtn');
+  const adminProductSearch = document.getElementById('adminProductSearch');
+  const adminCategoryFilter = document.getElementById('adminCategoryFilter');
+  const adminProductsShowing = document.getElementById('adminProductsShowing');
+  const adminProductsMoreWrap = document.getElementById('adminProductsMoreWrap');
+  const adminProductsMoreBtn = document.getElementById('adminProductsMoreBtn');
   const productFormCard = document.getElementById('productFormCard');
   const productFormTitle = document.getElementById('productFormTitle');
   const cancelProductEditBtn = document.getElementById('cancelProductEditBtn');
@@ -77,7 +83,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let currentProducts = [];
   let currentServices = [];
-  let pendingImageDataUrl = '';
+  let adminVisibleProducts = 25;
+  let pendingImageUrl = '';
+  let isUploadingImage = false;
   let toastTimer = null;
 
   function showToast(message) {
@@ -92,10 +100,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   function updateDatabaseBadge() {
     if (!syncPill) return;
     if (store.isDatabaseConnected()) {
-      syncPill.innerHTML = `<span class="sync-dot"></span>SQLite DB Connected (${store.escapeHtml(store.getDatabaseFileLabel())})`;
+      syncPill.innerHTML = `<span class="sync-dot"></span>${store.escapeHtml(store.getDatabaseFileLabel())}`;
     } else {
       syncPill.innerHTML =
-        '<span class="sync-dot"></span>Browser Storage Mode (Start server.js for SQLite DB)';
+        `<span class="sync-dot"></span>Cloudinary Direct (${store.CLOUDINARY.cloudName})`;
     }
   }
 
@@ -134,8 +142,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       await setAuthenticated(true);
       showToast(
         store.isDatabaseConnected()
-          ? 'Logged in! All changes save directly to database/jcicons.db.'
-          : 'Welcome back, Admin! Changes sync automatically.'
+          ? 'Logged in! All changes save directly to Cloudinary (bcjwnfam).'
+          : 'Welcome back, Admin! Connected to Cloudinary.'
       );
     } catch (err) {
       loginError.textContent = err.message || 'Invalid username or password.';
@@ -169,13 +177,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       servicesSection.hidden = false;
     } else if (tab === 'products') {
       pageTitle.textContent = 'Manage Products';
-      pageSubtitle.textContent = 'Add, edit, or remove products stored in your local database';
+      pageSubtitle.textContent = 'Add, edit, or remove products stored on Cloudinary';
       statsSection.hidden = true;
       productsSection.hidden = false;
       servicesSection.hidden = true;
     } else if (tab === 'services') {
       pageTitle.textContent = 'Manage Services';
-      pageSubtitle.textContent = 'Manage IT services stored in your local database';
+      pageSubtitle.textContent = 'Manage IT services stored on Cloudinary';
       statsSection.hidden = true;
       productsSection.hidden = true;
       servicesSection.hidden = false;
@@ -208,18 +216,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   notifBtn.addEventListener('click', () => {
-    const modeLabel = store.isDatabaseConnected()
-      ? `SQLite (${store.getDatabaseFileLabel()})`
-      : 'Local Browser Storage';
     showToast(
-      `${modeLabel}: ${currentProducts.length} products & ${currentServices.length} services stored.`
+      `Cloudinary DB (${store.CLOUDINARY.cloudName}): ${currentProducts.length} products & ${currentServices.length} services stored.`
     );
   });
 
   async function handleResetCatalog() {
     profileDropdown.hidden = true;
     const confirmed = window.confirm(
-      'Reset all products and services in the database back to the default JC Icons catalog?'
+      'Restore all products and services on Cloudinary back to the initial JC Icons catalog?'
     );
     if (!confirmed) return;
 
@@ -228,7 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       resetProductForm();
       resetServiceForm(true);
       await renderAll();
-      showToast('Database reset to default JC Icons products & services.');
+      showToast('Cloudinary catalog restored to JC Icons baseline.');
     } catch (err) {
       showToast(err.message || 'Failed to reset catalog.');
     }
@@ -238,23 +243,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   dropdownResetBtn.addEventListener('click', handleResetCatalog);
 
   /* ------------------------------------------------------------------------
-     Image Upload Helper
+     Image Upload Helper (Uploads directly to Cloudinary: bcjwnfam / jciconsProduct_image)
      ------------------------------------------------------------------------ */
   function setImagePreview(src, label) {
     if (src) {
       imagePreviewThumb.src = src;
       imagePreviewThumb.hidden = false;
       uploadIcon.hidden = true;
-      uploadLabelText.textContent = label || 'Image ready';
+      uploadLabelText.textContent = label || 'Stored on Cloudinary ✓';
     } else {
       imagePreviewThumb.src = '';
       imagePreviewThumb.hidden = true;
       uploadIcon.hidden = false;
-      uploadLabelText.textContent = 'Click to upload image';
+      uploadLabelText.textContent = 'Click to upload to Cloudinary';
     }
   }
 
-  productImageInput.addEventListener('change', () => {
+  productImageInput.addEventListener('change', async () => {
     const file = productImageInput.files && productImageInput.files[0];
     if (!file) return;
 
@@ -264,35 +269,40 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 640;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width >= height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        pendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.86);
-        setImagePreview(pendingImageDataUrl, file.name);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    isUploadingImage = true;
+    productSubmitBtn.disabled = true;
+    uploadLabelText.textContent = 'Uploading to Cloudinary...';
+
+    try {
+      const secureUrl = await store.uploadImageToCloudinary(file, file.name);
+      pendingImageUrl = secureUrl;
+      setImagePreview(secureUrl, 'Uploaded to Cloudinary ✓');
+      showToast('Image uploaded to Cloudinary (bcjwnfam)!');
+    } catch (err) {
+      pendingImageUrl = '';
+      setImagePreview('', '');
+      showToast(err.message || 'Cloudinary upload failed.');
+    } finally {
+      isUploadingImage = false;
+      productSubmitBtn.disabled = false;
+    }
   });
+
+  if (syncCloudinaryBtn) {
+    syncCloudinaryBtn.addEventListener('click', async () => {
+      syncCloudinaryBtn.disabled = true;
+      syncCloudinaryBtn.textContent = 'Syncing to Cloudinary...';
+      try {
+        const res = await store.syncCatalogToCloudinary();
+        showToast(`Synced ${res.totalProducts} products to Cloudinary!`);
+      } catch (err) {
+        showToast(err.message || 'Cloudinary sync failed.');
+      } finally {
+        syncCloudinaryBtn.disabled = false;
+        syncCloudinaryBtn.innerHTML = '&#9729; Sync to Cloudinary';
+      }
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Products CRUD
@@ -301,7 +311,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     productForm.reset();
     productEditId.value = '';
     productStockInput.value = '15';
-    pendingImageDataUrl = '';
+    pendingImageUrl = '';
     setImagePreview('', '');
     productFormTitle.textContent = 'Add New Product';
     productSubmitBtn.textContent = 'Add Product';
@@ -333,6 +343,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    if (isUploadingImage) {
+      showToast('Please wait for the Cloudinary image upload to finish.');
+      return;
+    }
+
     const editId = productEditId.value;
     productSubmitBtn.disabled = true;
 
@@ -344,9 +359,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           category,
           spec,
           stock,
-          image: pendingImageDataUrl || undefined
+          image: pendingImageUrl || undefined
         });
-        showToast(`Saved "${name}" to local database!`);
+        showToast(`Saved "${name}" to Cloudinary!`);
       } else {
         await store.addProduct({
           name,
@@ -354,9 +369,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           category,
           spec,
           stock,
-          image: pendingImageDataUrl || ''
+          image: pendingImageUrl || ''
         });
-        showToast(`Added "${name}" to local database — now live on website!`);
+        showToast(`Added "${name}" to Cloudinary — now live on website!`);
       }
       resetProductForm();
       await renderAll();
@@ -382,8 +397,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     productCategoryInput.value = product.category || '';
     productSpecInput.value = product.spec || '';
     productStockInput.value = product.stock ?? 10;
-    pendingImageDataUrl = '';
-    setImagePreview(product.image || '', 'Current image (click to replace)');
+    pendingImageUrl = '';
+    setImagePreview(product.image || '', 'Cloudinary image (click to replace)');
 
     productFormTitle.textContent = `Edit Product: ${product.name}`;
     productSubmitBtn.textContent = 'Update Product';
@@ -396,13 +411,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function deleteProduct(id) {
     const target = currentProducts.find((p) => p.id === id);
     if (!target) return;
-    if (!window.confirm(`Delete product "${target.name}" from the local database?`)) return;
+    if (!window.confirm(`Delete product "${target.name}" from Cloudinary?`)) return;
 
     try {
       await store.removeProduct(id);
       if (productEditId.value === id) resetProductForm();
       await renderAll();
-      showToast(`Deleted "${target.name}" from database.`);
+      showToast(`Deleted "${target.name}" from Cloudinary.`);
     } catch (err) {
       showToast(err.message || 'Could not delete product.');
     }
@@ -463,10 +478,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       if (editId) {
         await store.editService(editId, { name, price, icon, description });
-        showToast(`Updated service "${name}" in local database!`);
+        showToast(`Updated service "${name}" on Cloudinary!`);
       } else {
         await store.addService({ name, price, icon, description });
-        showToast(`Added service "${name}" to local database — now live!`);
+        showToast(`Added service "${name}" to Cloudinary — now live!`);
       }
       resetServiceForm(true);
       await renderAll();
@@ -503,13 +518,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function deleteService(id) {
     const target = currentServices.find((s) => s.id === id);
     if (!target) return;
-    if (!window.confirm(`Delete service "${target.name}" from the local database?`)) return;
+    if (!window.confirm(`Delete service "${target.name}" from Cloudinary?`)) return;
 
     try {
       await store.removeService(id);
       if (serviceEditId.value === id) resetServiceForm(true);
       await renderAll();
-      showToast(`Deleted service "${target.name}" from database.`);
+      showToast(`Deleted service "${target.name}" from Cloudinary.`);
     } catch (err) {
       showToast(err.message || 'Could not delete service.');
     }
@@ -537,20 +552,72 @@ document.addEventListener('DOMContentLoaded', async () => {
     const lowStock = products.filter((p) => Number(p.stock ?? 0) <= 10).length;
     productsTrendText.textContent =
       lowStock > 0
-        ? `${products.length} stored (${lowStock} low stock)`
-        : `${products.length} stored in database`;
+        ? `${products.length} on Cloudinary (${lowStock} low stock)`
+        : `${products.length} stored on Cloudinary`;
 
     servicesTrendText.textContent = `${services.length} active IT services`;
   }
 
+  function populateAdminCategories(products) {
+    if (!adminCategoryFilter) return;
+    const prev = adminCategoryFilter.value || 'ALL';
+    const categories = Array.from(
+      new Set(products.map((p) => (p.category || 'General').trim()).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
+
+    adminCategoryFilter.innerHTML =
+      `<option value="ALL">All Categories (${products.length})</option>` +
+      categories
+        .map((cat) => {
+          const cnt = products.filter((p) => (p.category || 'General').trim() === cat).length;
+          return `<option value="${store.escapeHtml(cat)}">${store.escapeHtml(cat)} (${cnt})</option>`;
+        })
+        .join('');
+
+    if (prev === 'ALL' || categories.includes(prev)) {
+      adminCategoryFilter.value = prev;
+    }
+  }
+
   function renderProductsTable(products) {
-    if (!products.length) {
+    populateAdminCategories(products);
+
+    const query = (adminProductSearch ? adminProductSearch.value : '').trim().toLowerCase();
+    const selectedCat = adminCategoryFilter ? adminCategoryFilter.value : 'ALL';
+
+    const filtered = products.filter((p) => {
+      const cat = (p.category || 'General').trim();
+      if (selectedCat !== 'ALL' && cat !== selectedCat) return false;
+      if (!query) return true;
+      return (
+        String(p.name || '').toLowerCase().includes(query) ||
+        cat.toLowerCase().includes(query) ||
+        String(p.spec || '').toLowerCase().includes(query) ||
+        String(p.sku || '').toLowerCase().includes(query)
+      );
+    });
+
+    const displayed = filtered.slice(0, adminVisibleProducts);
+
+    if (adminProductsShowing) {
+      adminProductsShowing.textContent = `Showing ${displayed.length} of ${filtered.length}`;
+    }
+
+    if (adminProductsMoreWrap && adminProductsMoreBtn) {
+      const remaining = filtered.length - displayed.length;
+      adminProductsMoreWrap.hidden = remaining <= 0;
+      if (remaining > 0) {
+        adminProductsMoreBtn.textContent = `Load More (${remaining} remaining)`;
+      }
+    }
+
+    if (!displayed.length) {
       productsTableBody.innerHTML =
-        '<tr><td colspan="5" class="empty-row">No products yet. Use "Add New Product" above to add one.</td></tr>';
+        '<tr><td colspan="5" class="empty-row">No matching products found.</td></tr>';
       return;
     }
 
-    productsTableBody.innerHTML = products
+    productsTableBody.innerHTML = displayed
       .map((product) => {
         const stock = Number(product.stock ?? 0);
         let badgeClass = 'stock-pill--in';
@@ -569,7 +636,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <tr>
             <td>
               <div class="cell-product">
-                <img class="cell-thumb" src="${store.escapeHtml(thumbSrc)}" alt="${store.escapeHtml(product.name)}" />
+                <img class="cell-thumb" src="${store.escapeHtml(thumbSrc)}" alt="${store.escapeHtml(product.name)}" loading="lazy" />
                 <span>${store.escapeHtml(product.name)}</span>
               </div>
             </td>
@@ -602,6 +669,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
       })
       .join('');
+  }
+
+  if (adminProductSearch) {
+    adminProductSearch.addEventListener('input', () => {
+      adminVisibleProducts = 25;
+      renderProductsTable(currentProducts);
+    });
+  }
+
+  if (adminCategoryFilter) {
+    adminCategoryFilter.addEventListener('change', () => {
+      adminVisibleProducts = 25;
+      renderProductsTable(currentProducts);
+    });
+  }
+
+  if (adminProductsMoreBtn) {
+    adminProductsMoreBtn.addEventListener('click', () => {
+      adminVisibleProducts += 30;
+      renderProductsTable(currentProducts);
+    });
   }
 
   function renderServicesTable(services) {

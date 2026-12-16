@@ -1,0 +1,9 @@
+# No local databases deployed or tracked (100% Cloudinary backed)
+database/
+*.db
+
+# Node & OS temporary files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

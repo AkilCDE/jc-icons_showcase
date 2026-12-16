@@ -106,9 +106,14 @@ button {
 }
 
 .brand-logo {
-    width: 44px;
-    height: 50px;
-    filter: drop-shadow(0 0 8px rgba(97, 205, 87, 0.25));
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #ffffff;
+    border: 2px solid var(--green-primary);
+    box-shadow: 0 0 12px rgba(97, 205, 87, 0.35);
+    flex-shrink: 0;
 }
 
 .brand-name {
@@ -242,7 +247,7 @@ button {
 .hero {
     position: relative;
     background-color: var(--bg-hero);
-    background-image: url('assets/hero-circuit-bg.jpg');
+    background-image: url('https://res.cloudinary.com/bcjwnfam/image/upload/v1797402691/vuzjmfc7zhefk8vlajat.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -376,6 +381,108 @@ button {
     background-color: var(--bg-light);
     color: var(--text-black);
     padding: 28px 0 34px;
+}
+
+.catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.catalog-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 360px;
+}
+
+.catalog-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: #5b695d;
+    pointer-events: none;
+}
+
+.catalog-search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    color: var(--text-black);
+    background-color: #ffffff;
+    border: 1.4px solid #b5d8b2;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.catalog-search-input:focus {
+    border-color: var(--green-price);
+    box-shadow: 0 0 0 3px rgba(62, 165, 58, 0.14);
+}
+
+.catalog-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.catalog-category-select {
+    height: 38px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-black);
+    background-color: #ffffff;
+    border: 1.4px solid #b5d8b2;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+}
+
+.catalog-category-select:focus {
+    border-color: var(--green-price);
+}
+
+.catalog-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-slate);
+}
+
+.catalog-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+.btn-load-more {
+    padding: 9px 24px;
+    background-color: #ffffff;
+    color: #163018;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    border: 1.5px solid var(--green-border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(15, 35, 18, 0.06);
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.btn-load-more:hover {
+    background-color: var(--green-primary);
+    border-color: var(--green-primary);
+    color: #091409;
+    transform: translateY(-1px);
 }
 
 .products-grid {
@@ -587,8 +694,9 @@ button {
 }
 
 .brand-logo--footer {
-    width: 50px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
     margin-top: 2px;
 }
 

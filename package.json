@@ -1,10 +1,12 @@
 {
   "name": "jc-icons-showcase",
   "version": "1.0.0",
-  "description": "JC Icons Sales & Services Website with Local SQLite Database and Admin Panel",
+  "description": "JC Icons Sales & Services Website powered 100% by Cloudinary Storage",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js"
   }
 }
-

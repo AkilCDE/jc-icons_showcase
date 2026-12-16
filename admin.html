@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/bcjwnfam/image/upload/c_crop,w_0.87,h_0.87,g_center/w_256,h_256,c_fill/r_max/f_png,q_auto/v1797402975/pi36xdgmn3jixyezkw2j.png" />
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
@@ -17,10 +18,11 @@
     <div class="login-backdrop" aria-hidden="true"></div>
     <div class="login-wrapper">
       <a href="index.html" class="login-brand">
-        <svg class="topbar-logo" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M32 3L58 14V35C58 51.5 46.8 63.6 32 69C17.2 63.6 6 51.5 6 35V14L32 3Z" fill="#0d170f" stroke="#5ed154" stroke-width="4" stroke-linejoin="round" />
-          <path d="M35 16L19 39H31L28 56L45 33H33L35 16Z" fill="#5ed154" />
-        </svg>
+        <img
+          src="https://res.cloudinary.com/bcjwnfam/image/upload/c_crop,w_0.87,h_0.87,g_center/w_256,h_256,c_fill/r_max/f_png,q_auto/v1797402975/pi36xdgmn3jixyezkw2j.png"
+          alt="JC Icons Logo"
+          class="topbar-logo"
+        />
         <div>
           <span class="topbar-brand-name">JC Icons</span>
           <span class="topbar-brand-sub">ADMIN PANEL</span>
@@ -93,10 +95,11 @@
         </button>
 
         <a href="#dashboard" class="topbar-brand" data-nav="dashboard">
-          <svg class="topbar-logo" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M32 3L58 14V35C58 51.5 46.8 63.6 32 69C17.2 63.6 6 51.5 6 35V14L32 3Z" fill="#0d170f" stroke="#5ed154" stroke-width="4" stroke-linejoin="round" />
-            <path d="M35 16L19 39H31L28 56L45 33H33L35 16Z" fill="#5ed154" />
-          </svg>
+          <img
+            src="https://res.cloudinary.com/bcjwnfam/image/upload/c_crop,w_0.87,h_0.87,g_center/w_256,h_256,c_fill/r_max/f_png,q_auto/v1797402975/pi36xdgmn3jixyezkw2j.png"
+            alt="JC Icons Logo"
+            class="topbar-logo"
+          />
           <div>
             <span class="topbar-brand-name">JC Icons</span>
             <span class="topbar-brand-sub">ADMIN PANEL</span>
@@ -261,9 +264,14 @@
         <section class="manage-section" id="productsSection" aria-labelledby="manageProductsHeading">
           <div class="section-bar">
             <h2 id="manageProductsHeading">Manage Products</h2>
-            <button type="button" class="btn-green" id="toggleProductFormBtn">
-              <span>+</span> Add New Product
-            </button>
+            <div class="section-bar-actions">
+              <button type="button" class="btn-cloud-sync" id="syncCloudinaryBtn" title="Upload latest catalog JSON to Cloudinary (bcjwnfam)">
+                &#9729; Sync to Cloudinary
+              </button>
+              <button type="button" class="btn-green" id="toggleProductFormBtn">
+                <span>+</span> Add New Product
+              </button>
+            </div>
           </div>
 
           <!-- Inline Add / Edit Product Card (Green Bordered) -->
@@ -288,7 +296,7 @@
                 </div>
 
                 <div class="field">
-                  <label for="productImageInput">Image Upload</label>
+                  <label for="productImageInput">Image Upload (Cloudinary)</label>
                   <label class="upload-dropzone" for="productImageInput" id="imageDropzone">
                     <input type="file" id="productImageInput" accept="image/png,image/jpeg,image/webp" hidden />
                     <img id="imagePreviewThumb" class="upload-thumb" alt="Selected preview" hidden />
@@ -298,8 +306,8 @@
                       <polyline points="9.5 14.5 12 12 14.5 14.5" />
                     </svg>
                     <div class="upload-text">
-                      <strong id="uploadLabelText">Click to upload image</strong>
-                      <span>PNG, JPG up to 5MB</span>
+                      <strong id="uploadLabelText">Click to upload to Cloudinary</strong>
+                      <span>Preset: jciconsProduct_image</span>
                     </div>
                   </label>
                 </div>
@@ -330,6 +338,21 @@
 
           <!-- Products Table Wrapper (Green-Bordered Container) -->
           <div class="table-card table-card--green">
+            <div class="admin-table-toolbar">
+              <input
+                type="search"
+                id="adminProductSearch"
+                class="admin-table-search"
+                placeholder="Search products by name, category, or SKU..."
+                aria-label="Search products"
+              />
+              <div class="admin-table-filter-wrap">
+                <select id="adminCategoryFilter" class="admin-table-filter" aria-label="Filter by category">
+                  <option value="ALL">All Categories</option>
+                </select>
+                <span class="admin-table-count" id="adminProductsShowing"></span>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
@@ -343,6 +366,9 @@
                 </thead>
                 <tbody id="productsTableBody"></tbody>
               </table>
+            </div>
+            <div class="admin-table-more" id="adminProductsMoreWrap" hidden>
+              <button type="button" class="btn-cloud-sync" id="adminProductsMoreBtn">Load More Products</button>
             </div>
           </div>
         </section>

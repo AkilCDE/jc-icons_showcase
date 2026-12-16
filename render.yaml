@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: jc-icons-showcase
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: CLOUDINARY_CLOUD_NAME
+        value: bcjwnfam
+      - key: CLOUDINARY_UPLOAD_PRESET
+        value: jciconsProduct_image

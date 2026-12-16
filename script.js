@@ -6,6 +6,11 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const store = window.JCIconsStore;
   const productsGrid = document.getElementById('productsGrid');
+  const catalogSearchInput = document.getElementById('catalogSearchInput');
+  const catalogCategorySelect = document.getElementById('catalogCategorySelect');
+  const catalogCount = document.getElementById('catalogCount');
+  const catalogFooter = document.getElementById('catalogFooter');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
   const servicesGrid = document.getElementById('servicesGrid');
   const navToggle = document.getElementById('navToggle');
   const primaryNav = document.getElementById('primaryNav');
@@ -25,6 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let currentProducts = [];
   let currentServices = [];
+  let visibleLimit = 14;
   let toastTimer = null;
 
   function showToast(message) {
@@ -47,17 +53,74 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function populateCategoryOptions(products) {
+    if (!catalogCategorySelect) return;
+    const prev = catalogCategorySelect.value || 'ALL';
+    const categories = Array.from(
+      new Set(products.map((p) => (p.category || 'General').trim()).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
+
+    catalogCategorySelect.innerHTML =
+      `<option value="ALL">All Categories (${products.length})</option>` +
+      categories
+        .map((cat) => {
+          const cnt = products.filter((p) => (p.category || 'General').trim() === cat).length;
+          return `<option value="${store.escapeHtml(cat)}">${store.escapeHtml(cat)} (${cnt})</option>`;
+        })
+        .join('');
+
+    if (prev === 'ALL' || categories.includes(prev)) {
+      catalogCategorySelect.value = prev;
+    }
+  }
+
   function renderProducts(products) {
     if (!productsGrid || !store) return;
     currentProducts = products;
+    populateCategoryOptions(products);
+    renderFilteredProducts();
+  }
 
-    if (!products.length) {
+  function renderFilteredProducts() {
+    if (!productsGrid || !store) return;
+    const query = (catalogSearchInput ? catalogSearchInput.value : '').trim().toLowerCase();
+    const selectedCat = catalogCategorySelect ? catalogCategorySelect.value : 'ALL';
+
+    const filtered = currentProducts.filter((p) => {
+      const cat = (p.category || 'General').trim();
+      if (selectedCat !== 'ALL' && cat !== selectedCat) return false;
+      if (!query) return true;
+      return (
+        String(p.name || '').toLowerCase().includes(query) ||
+        cat.toLowerCase().includes(query) ||
+        String(p.spec || '').toLowerCase().includes(query) ||
+        String(p.sku || '').toLowerCase().includes(query)
+      );
+    });
+
+    const displayed = filtered.slice(0, visibleLimit);
+
+    if (catalogCount) {
+      catalogCount.textContent = filtered.length
+        ? `Showing ${displayed.length} of ${filtered.length} products`
+        : '0 products found';
+    }
+
+    if (catalogFooter && loadMoreBtn) {
+      const remaining = filtered.length - displayed.length;
+      catalogFooter.hidden = remaining <= 0;
+      if (remaining > 0) {
+        loadMoreBtn.textContent = `Load More Products (${remaining} more)`;
+      }
+    }
+
+    if (!displayed.length) {
       productsGrid.innerHTML =
-        '<p style="color:#4c574f;font-weight:600;padding:18px 0;">No products available right now. Please check back soon.</p>';
+        '<p style="color:#4c574f;font-weight:600;padding:18px 0;">No matching products found. Try a different search or category.</p>';
       return;
     }
 
-    productsGrid.innerHTML = products
+    productsGrid.innerHTML = displayed
       .map((product) => {
         const imgSrc = product.image || store.DEFAULT_PRODUCT_PLACEHOLDER;
         const specLine = product.spec || product.category || 'Quality Tech Product';
@@ -78,6 +141,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
       })
       .join('');
+  }
+
+  if (catalogSearchInput) {
+    catalogSearchInput.addEventListener('input', () => {
+      visibleLimit = 21;
+      renderFilteredProducts();
+    });
+  }
+
+  if (catalogCategorySelect) {
+    catalogCategorySelect.addEventListener('change', () => {
+      visibleLimit = 21;
+      renderFilteredProducts();
+    });
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += 21;
+      renderFilteredProducts();
+    });
   }
 
   function renderServices(services) {

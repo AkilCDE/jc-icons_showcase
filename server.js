@@ -1,16 +1,16 @@
 /* ==========================================================================
-   JC Icons — Local Web & SQLite Database Server
-   Run with: node server.js   (or double-click start-server.bat)
+   JC Icons — Cloud-Backed Web & API Server (100% Cloudinary, Zero Local DB)
+   Run with: node server.js   (or deploy directly on Render Web Service)
    ========================================================================== */
 
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const db = require('./database/db');
+const cloudDb = require('./cloudinary-db');
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 const ROOT_DIR = __dirname;
 
 const activeSessions = new Map(); // token -> { id, username, role, createdAt }
@@ -84,66 +84,49 @@ function requireAdmin(req, res) {
   return session;
 }
 
-function saveBase64Image(dataUrl, originalName = 'product') {
-  const match = /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i.exec(String(dataUrl || ''));
-  if (!match) return null;
-
-  const rawExt = match[1].toLowerCase();
-  const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
-  const buffer = Buffer.from(match[2], 'base64');
-  if (buffer.length > 5 * 1024 * 1024) {
-    throw new Error('Image exceeds 5MB limit');
-  }
-
-  const safeSlug = String(originalName)
-    .toLowerCase()
-    .replace(/\.[^.]+$/, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 32) || 'product';
-
-  const fileName = `${safeSlug}-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}.${ext}`;
-  const fullPath = path.join(db.UPLOADS_DIR, fileName);
-  fs.writeFileSync(fullPath, buffer);
-  return `database/uploads/${fileName}`;
-}
-
 async function handleApi(req, res, urlObj) {
   const { pathname } = urlObj;
   const method = req.method.toUpperCase();
 
   try {
-    // Health & DB info
+    await cloudDb.ready();
+
+    // Health & Cloudinary DB info
     if (pathname === '/api/health' && method === 'GET') {
+      const info = cloudDb.getInfo();
       return sendJson(res, 200, {
         ok: true,
-        engine: 'sqlite',
-        databaseFile: 'database/jcicons.db',
-        productsCount: db.getProducts().length,
-        servicesCount: db.getServices().length
+        engine: 'cloudinary',
+        cloudName: info.cloudName,
+        uploadPreset: info.uploadPreset,
+        version: info.version,
+        dbUrl: info.dbUrl,
+        productsCount: info.productsCount,
+        servicesCount: info.servicesCount
       });
     }
 
     // Combined public catalog
     if (pathname === '/api/catalog' && method === 'GET') {
       return sendJson(res, 200, {
-        products: db.getProducts(),
-        services: db.getServices(),
-        settings: db.getSettings(false)
+        products: cloudDb.getProducts(),
+        services: cloudDb.getServices(),
+        settings: cloudDb.getSettings(false),
+        cloudinary: cloudDb.getInfo()
       });
     }
 
     // Verify floating badge confirmation code ("JCiCONS2026")
     if (pathname === '/api/auth/verify-code' && method === 'POST') {
       const body = await readJsonBody(req);
-      const valid = db.verifyAccessCode(body.code);
+      const valid = cloudDb.verifyAccessCode(body.code);
       return sendJson(res, valid ? 200 : 403, { valid });
     }
 
     // Admin Login
     if (pathname === '/api/auth/login' && method === 'POST') {
       const body = await readJsonBody(req);
-      const admin = db.authenticateAdmin(body.username, body.password);
+      const admin = cloudDb.authenticateAdmin(body.username, body.password);
       if (!admin) {
         return sendJson(res, 401, { error: 'Invalid username or password.' });
       }
@@ -166,20 +149,29 @@ async function handleApi(req, res, urlObj) {
       return sendJson(res, 200, { ok: true });
     }
 
-    // Upload product image directly into ./database/uploads/
+    // Upload product image directly to Cloudinary
     if (pathname === '/api/upload' && method === 'POST') {
       if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req);
-      const savedPath = saveBase64Image(body.dataUrl, body.filename);
-      if (!savedPath) {
-        return sendJson(res, 400, { error: 'Invalid image data format.' });
-      }
-      return sendJson(res, 201, { url: savedPath });
+      const uploaded = await cloudDb.uploadBase64Image(body.dataUrl, body.filename);
+      return sendJson(res, 201, { url: uploaded.secure_url, provider: 'cloudinary' });
+    }
+
+    // Explicit Cloudinary Sync trigger (forces a fresh versioned snapshot)
+    if (pathname === '/api/cloudinary/sync' && method === 'POST') {
+      if (!requireAdmin(req, res)) return;
+      const saved = await cloudDb.persistToCloudinary();
+      return sendJson(res, 200, {
+        secure_url: saved.secure_url,
+        version: saved.version,
+        totalProducts: cloudDb.getProducts().length,
+        totalServices: cloudDb.getServices().length
+      });
     }
 
     // Products Endpoints
     if (pathname === '/api/products' && method === 'GET') {
-      return sendJson(res, 200, db.getProducts());
+      return sendJson(res, 200, cloudDb.getProducts());
     }
 
     if (pathname === '/api/products' && method === 'POST') {
@@ -189,9 +181,10 @@ async function handleApi(req, res, urlObj) {
         return sendJson(res, 400, { error: 'Product name is required.' });
       }
       if (typeof body.image === 'string' && body.image.startsWith('data:image/')) {
-        body.image = saveBase64Image(body.image, body.name) || '';
+        const uploaded = await cloudDb.uploadBase64Image(body.image, body.name);
+        body.image = uploaded.secure_url;
       }
-      const created = db.createProduct(body);
+      const created = await cloudDb.createProduct(body);
       return sendJson(res, 201, created);
     }
 
@@ -199,28 +192,29 @@ async function handleApi(req, res, urlObj) {
     if (productMatch) {
       const id = decodeURIComponent(productMatch[1]);
       if (method === 'GET') {
-        const item = db.getProductById(id);
+        const item = cloudDb.getProductById(id);
         return item ? sendJson(res, 200, item) : sendJson(res, 404, { error: 'Product not found.' });
       }
       if (method === 'PUT') {
         if (!requireAdmin(req, res)) return;
         const body = await readJsonBody(req);
         if (typeof body.image === 'string' && body.image.startsWith('data:image/')) {
-          body.image = saveBase64Image(body.image, body.name || id) || '';
+          const uploaded = await cloudDb.uploadBase64Image(body.image, body.name || id);
+          body.image = uploaded.secure_url;
         }
-        const updated = db.updateProduct(id, body);
+        const updated = await cloudDb.updateProduct(id, body);
         return updated ? sendJson(res, 200, updated) : sendJson(res, 404, { error: 'Product not found.' });
       }
       if (method === 'DELETE') {
         if (!requireAdmin(req, res)) return;
-        const deleted = db.deleteProduct(id);
+        const deleted = await cloudDb.deleteProduct(id);
         return deleted ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: 'Product not found.' });
       }
     }
 
     // Services Endpoints
     if (pathname === '/api/services' && method === 'GET') {
-      return sendJson(res, 200, db.getServices());
+      return sendJson(res, 200, cloudDb.getServices());
     }
 
     if (pathname === '/api/services' && method === 'POST') {
@@ -229,7 +223,7 @@ async function handleApi(req, res, urlObj) {
       if (!body.name || !String(body.name).trim()) {
         return sendJson(res, 400, { error: 'Service name is required.' });
       }
-      const created = db.createService(body);
+      const created = await cloudDb.createService(body);
       return sendJson(res, 201, created);
     }
 
@@ -237,42 +231,42 @@ async function handleApi(req, res, urlObj) {
     if (serviceMatch) {
       const id = decodeURIComponent(serviceMatch[1]);
       if (method === 'GET') {
-        const item = db.getServiceById(id);
+        const item = cloudDb.getServiceById(id);
         return item ? sendJson(res, 200, item) : sendJson(res, 404, { error: 'Service not found.' });
       }
       if (method === 'PUT') {
         if (!requireAdmin(req, res)) return;
         const body = await readJsonBody(req);
-        const updated = db.updateService(id, body);
+        const updated = await cloudDb.updateService(id, body);
         return updated ? sendJson(res, 200, updated) : sendJson(res, 404, { error: 'Service not found.' });
       }
       if (method === 'DELETE') {
         if (!requireAdmin(req, res)) return;
-        const deleted = db.deleteService(id);
+        const deleted = await cloudDb.deleteService(id);
         return deleted ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: 'Service not found.' });
       }
     }
 
-    // Site Settings & Activity Logs
+    // Settings & Activity
     if (pathname === '/api/settings' && method === 'GET') {
-      return sendJson(res, 200, db.getSettings(false));
+      return sendJson(res, 200, cloudDb.getSettings(false));
     }
 
     if (pathname === '/api/settings' && method === 'PUT') {
       if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req);
-      return sendJson(res, 200, db.updateSettings(body));
+      return sendJson(res, 200, await cloudDb.updateSettings(body));
     }
 
     if (pathname === '/api/activity' && method === 'GET') {
       if (!requireAdmin(req, res)) return;
-      return sendJson(res, 200, db.getRecentActivity(20));
+      return sendJson(res, 200, cloudDb.getRecentActivity(20));
     }
 
-    // Reset Catalog
+    // Reset Catalog to Cloudinary baseline
     if (pathname === '/api/reset' && method === 'POST') {
       if (!requireAdmin(req, res)) return;
-      return sendJson(res, 200, db.resetCatalog());
+      return sendJson(res, 200, await cloudDb.resetCatalog());
     }
 
     return sendJson(res, 404, { error: 'API endpoint not found.' });
@@ -285,9 +279,13 @@ function serveStatic(req, res, urlObj) {
   let relPath = decodeURIComponent(urlObj.pathname).replace(/^\/+/, '');
   if (!relPath) relPath = 'index.html';
 
-  // Block direct download of raw database files or server source code
-  const blocked = ['server.js', 'database/db.js', 'database/jcicons.db', 'database/jcicons.db-wal', 'database/jcicons.db-shm'];
-  if (blocked.includes(relPath.toLowerCase()) || relPath.endsWith('.db')) {
+  const lower = relPath.toLowerCase();
+  if (
+    lower === 'server.js' ||
+    lower === 'cloudinary-db.js' ||
+    lower.startsWith('database/') ||
+    lower.endsWith('.db')
+  ) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
@@ -323,15 +321,22 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log('');
-  console.log('====================================================');
-  console.log('  JC Icons Local Server & SQLite Database Running');
-  console.log(`  Website:     http://${HOST}:${PORT}/`);
-  console.log(`  Admin Panel: http://${HOST}:${PORT}/admin.html`);
-  console.log(`  Database:    ${db.DB_PATH}`);
-  console.log(`  Uploads Dir: ${db.UPLOADS_DIR}`);
-  console.log('====================================================');
-  console.log('');
-});
-
+cloudDb
+  .ready()
+  .then((info) => {
+    server.listen(PORT, HOST, () => {
+      console.log('');
+      console.log('======================================================');
+      console.log('  JC Icons Server Running (100% Cloudinary Database)');
+      console.log(`  Website:       http://${HOST}:${PORT}/`);
+      console.log(`  Admin Panel:   http://${HOST}:${PORT}/admin.html`);
+      console.log(`  Cloudinary:    ${info.cloudName} (preset: ${info.uploadPreset})`);
+      console.log(`  DB Version:    v${info.version} (${info.productsCount} products, ${info.servicesCount} services)`);
+      console.log('======================================================');
+      console.log('');
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to initialize Cloudinary database:', err);
+    process.exit(1);
+  });
